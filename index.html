@@ -15,7 +15,7 @@
             --secondary: #2A2D3E;
             --accent-red: #FF6584;
             --accent-green: #00E096;
-            --accent-cyan: #00F0FF; /* Nuevo color para el Objeto */
+            --accent-cyan: #00F0FF;
             --text-color: #ffffff;
             --glass-bg: rgba(255, 255, 255, 0.08);
             --glass-border: rgba(255, 255, 255, 0.1);
@@ -115,7 +115,6 @@
             box-shadow: 0 0 15px rgba(108, 99, 255, 0.3);
         }
 
-        /* Botones */
         .btn {
             width: 100%;
             padding: 16px;
@@ -131,7 +130,7 @@
             box-shadow: 0 4px 15px rgba(108, 99, 255, 0.4);
             margin-top: 10px;
             text-transform: uppercase;
-            font-family: 'Outfit', sans-serif; /* Forzar fuente */
+            font-family: 'Outfit', sans-serif;
         }
         .btn:active { transform: scale(0.96); }
         
@@ -139,7 +138,7 @@
             background: rgba(255, 255, 255, 0.1);
             box-shadow: none;
             border: 1px solid rgba(255,255,255,0.1);
-            font-family: 'Outfit', sans-serif; /* Forzar fuente */
+            font-family: 'Outfit', sans-serif;
         }
         
         /* Pantalla Juego */
@@ -191,9 +190,9 @@
             width: 100%;
         }
 
-        /* --- NUEVO DISEÑO TARJETA SECRETOS --- */
+        /* Tarjeta Secretos */
         .secrets-card-container {
-            background: rgba(30, 30, 45, 0.85); /* Fondo oscuro */
+            background: rgba(30, 30, 45, 0.85);
             backdrop-filter: blur(15px);
             border: 1px solid rgba(255,255,255,0.15);
             border-radius: 20px;
@@ -240,7 +239,6 @@
             color: rgba(255, 255, 255, 0.3);
             font-style: italic;
         }
-        /* ------------------------------------ */
 
         #error-msg { color: var(--accent-red); margin-top: 15px; font-weight: 500; }
 
@@ -267,7 +265,7 @@
         <div class="card">
             <div class="input-group">
                 <label>Jugadores</label>
-                <textarea id="input-names" rows="5" placeholder="Ana&#10;Beto&#10;Carla&#10;Daniel">Luan&#10;Uli&#10;Dante&#10;Presta&#10;Joaco&#10;Lauti&#10;Gonza&#10;Eransus</textarea>
+                <textarea id="input-names" rows="5" placeholder="Ana&#10;Beto&#10;Carla&#10;Daniel">Luan&#10;Uli&#10;Presta&#10;Joaco&#10;Lauti&#10;Gonza&#10;Eransus</textarea>
             </div>
 
             <div class="input-group">
@@ -323,7 +321,6 @@
 
             <p class="text-center" style="margin: 20px 0; font-weight: 500;">Devolver celular al anfitrión</p>
             
-            <!-- Botón con fuente arreglada -->
             <button class="btn btn-secondary" onclick="toggleSecrets()">👁️ Ver Secretos (Anfitrión)</button>
             
             <!-- Nueva Tarjeta de Secretos -->
@@ -372,6 +369,7 @@
             const rawObjects = document.getElementById('input-objects').value;
             impostorCount = parseInt(document.getElementById('input-impostors').value);
 
+            // Obtener nombres limpios respetando el orden de entrada
             players = rawNames.split('\n').map(n => n.trim()).filter(n => n.length > 0);
             const objects = rawObjects.split('\n').map(o => o.trim()).filter(o => o.length > 0);
 
@@ -382,7 +380,7 @@
 
             secretObject = objects[Math.floor(Math.random() * objects.length)];
             
-            // --- ALGORITMO DE PROBABILIDAD (V3) ---
+            // --- ALGORITMO DE SELECCIÓN DE IMPOSTORES (V3) ---
             let candidates = [...players];
             let selectedImpostors = [];
 
@@ -398,15 +396,14 @@
             localStorage.setItem('impostorHistory', JSON.stringify(impostorHistory));
             localStorage.setItem('lastRoundImpostors', JSON.stringify(selectedImpostors));
 
+            // Crear asignaciones manteniendo el orden de 'players' (orden de entrada)
             assignments = players.map(name => ({
                 name: name,
                 role: selectedImpostors.includes(name) ? 'impostor' : 'innocent'
             }));
 
-            for (let i = assignments.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [assignments[i], assignments[j]] = [assignments[j], assignments[i]];
-            }
+            // NOTA: Se ha eliminado el ciclo 'for' que barajaba (shuffle) el array 'assignments'.
+            // Ahora el turno de pasar el celular respeta el orden del textarea.
 
             currentIndex = 0;
             isRevealing = false;
